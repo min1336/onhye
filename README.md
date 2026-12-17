@@ -11,7 +11,7 @@
 - 목록은 요약만 받고, 선택한 제도 상세 원문은 로컬 서버에서 조회
 - 새 상담으로 입력과 결과 초기화, 모바일 화면
 
-규칙 기반 체험 모드와 **Google Cloud Gemini 구조화 분류 모드**를 제공합니다. 프로젝트·후불 결제 설정 전에는 체험만 사용할 수 있습니다. 복지 데이터는 2026-10-28 승인받은 정부24 공공서비스(혜택) API에서 실제 수집한 **10,946개 전체 항목**입니다. 화면에는 저장된 수집본을 제공하며, 매 상담마다 외부 API를 호출하지 않습니다. 이 API에 등록되지 않은 민간사업·새 공고까지 모두 포함한다는 의미는 아닙니다.
+규칙 기반 체험 모드와 **Google Cloud Gemini 구조화 분류 모드**를 제공합니다. Google Cloud 프로젝트를 연결하기 전에는 체험 모드만 사용할 수 있습니다. 복지 데이터는 2026-10-28 승인받은 정부24 공공서비스(혜택) API에서 실제 수집한 **10,946개 전체 항목**입니다. 화면에는 저장된 수집본을 제공하며, 매 상담마다 외부 API를 호출하지 않습니다. 이 API에 등록되지 않은 민간사업·새 공고까지 모두 포함한다는 의미는 아닙니다.
 
 ## 실행
 
@@ -34,7 +34,7 @@ npm start
 
 ## Gemini 연결과 구조화 분류
 
-사용자가 Jev의 공개 접근을 독립 구현하고 후불 AI API를 쓰는 방향으로 변경했습니다. 기존 TypeSafe API 호출 경로는 제거했습니다. Jev의 비공개 가중치·RLCD 학습·확률 보정을 복제한 모델은 아닙니다.
+사용자가 Jev의 공개 접근을 독립 구현하고 생성형 AI API를 쓰는 방향으로 변경했습니다. 기존 TypeSafe API 호출 경로는 제거했습니다. Jev의 비공개 가중치·RLCD 학습·확률 보정을 복제한 모델은 아닙니다.
 
 - 상황 하나와 이름이 붙은 독립 질문 13개를 한 번의 요청에 보냅니다.
 - 분야마다 `relevant / absent / unknown` 중 하나와 상황 원문의 근거 구절을 받습니다.
@@ -42,7 +42,7 @@ npm start
 - 생성형 모델의 자가 보고 확률은 신뢰도로 쓰지 않습니다. Jev와 동등한 보정 정확도·지연시간을 주장하지 않습니다.
 - 모호한 분야는 화면에서 사용자에게 확인합니다. 제도 안내는 공식 수집본과 고정 문구로 제공하고, AI는 지원 자격을 판정하지 않습니다.
 
-후불 경로는 Google Cloud Vertex AI(현재 문서명 Gemini Enterprise Agent Platform)입니다. AI Studio의 선불 Gemini Developer API를 사용하지 않습니다. 공식 문서와 계정의 ‘후불 - Google Cloud 서비스’ 탭을 확인했습니다. 모델은 현재 제공되는 `gemini-3.5-flash-lite`, global 경로이며 1회 호출·최대 출력 2,048토큰·생성 요청 자동 재시도 없음으로 제한합니다. 입력은 2,000자 이내입니다. 이는 계정 전체의 지출 상한을 의미하지 않습니다.
+모델 호출에는 Google Cloud Vertex AI(현재 문서명 Gemini Enterprise Agent Platform)를 사용합니다. 모델은 `gemini-3.5-flash-lite`, global 경로이며 1회 호출·최대 출력 2,048토큰·생성 요청 자동 재시도 없음으로 제한합니다. 입력은 2,000자 이내입니다.
 
 `.env.local`에는 프로젝트 ID와 `GOOGLE_CLOUD_POSTPAY_CONFIRMED=true`를 설정합니다. 로컬 인증은 Google의 Application Default Credentials(ADC)를 사용하며, 기존 인증 파일은 수정하지 않습니다. 토큰은 브라우저에 전달하지 않습니다. 배포할 때는 별도 런타임 서비스 계정에 필요한 권한을 부여해야 합니다.
 
@@ -52,11 +52,11 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 GOOGLE_CLOUD_POSTPAY_CONFIRMED=true
 ```
 
-이 값만으로 인증·결제·API 활성화가 완료되는 것은 아닙니다. 실제 호출은 프로젝트 권한·연결된 후불 결제 계정·`aiplatform.googleapis.com` 활성화와 사용자 전송 동의가 필요합니다. 설정 상태는 호출 성공 여부와 구분하여 표시합니다.
+실제 호출에는 프로젝트 권한, `aiplatform.googleapis.com` 활성화, 사용자 전송 동의가 필요합니다. 설정 상태는 호출 성공 여부와 구분하여 표시합니다.
 
-2026-10-28 사용자 승인으로 기존 `Gemini API` 프로젝트(`gen-lang-client-0179618980`)를 사용합니다. 기존에 활성화된 Vertex AI API와 연결된 후불 결제 계정을 확인했고, 다른 프로젝트의 설정은 변경하지 않았습니다. 합성 한국어 입력 6개(복수 관심·부정문·양육·노후·무관 입력·명령 삽입)를 실제 모델로 각 1회 점검하여 모두 기대 분류와 일치했습니다. 요청별 관측 시간은 약 1.2~1.6초였으며 일반 정확도·성능 보장이 아닙니다. 결과는 `docs/gemini-live-check.json`에 저장했습니다. 단위 테스트의 모델 응답은 가상 데이터입니다.
+2026-10-28에 합성 한국어 입력 6개(복수 관심·부정문·양육·노후·무관 입력·명령 삽입)를 실제 모델로 각 1회 점검하여 모두 기대 분류와 일치했습니다. 요청별 관측 시간은 약 1.2~1.6초였으며 일반 정확도·성능 보장이 아닙니다. 결과는 `docs/gemini-live-check.json`에 저장했습니다. 단위 테스트의 모델 응답은 가상 데이터입니다.
 
-공식 근거: [TypeSafe System One](https://docs.typesafe.ai/concepts/system-one), [AI primer](https://docs.typesafe.ai/introduction/machine-learning-primer), [Google Cloud 결제 주기](https://docs.cloud.google.com/billing/docs/in-product-billing-setup), [모델·구조화 출력 지원](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite).
+공식 근거: [TypeSafe System One](https://docs.typesafe.ai/concepts/system-one), [AI primer](https://docs.typesafe.ai/introduction/machine-learning-primer), [모델·구조화 출력 지원](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite).
 
 ## 공공데이터 연결
 
