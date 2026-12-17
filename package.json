@@ -11,10 +11,10 @@
     "data:sync": "node --env-file-if-exists=.env.local scripts/sync-welfare.mjs",
     "data:announcements": "node --env-file-if-exists=.env.local scripts/sync-announcements.mjs",
     "data:channels": "node --env-file-if-exists=.env.local scripts/sync-channels.mjs",
-    "monitor:once": "node scripts/monitor.mjs",
+    "monitor:once": "node --env-file-if-exists=.env.local scripts/monitor.mjs",
     "monitor:status": "node scripts/monitor.mjs --status",
     "evaluate:recommendations": "node scripts/evaluate-recommendations.mjs",
-    "deploy": "node scripts/pack-deployment.mjs && npm test && vercel deploy --prod --project onhye --scope aldursjrnf123-4009s-projects"
+    "deploy": "node scripts/pack-deployment.mjs && npm test && node --env-file-if-exists=.env.local scripts/deploy.mjs"
   },
   "dependencies": {
     "@vercel/functions": "3.6.1",

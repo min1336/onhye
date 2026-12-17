@@ -1,8 +1,8 @@
 import { getGoogleClient } from '../server/google-auth.mjs';
 const project = process.env.GOOGLE_CLOUD_PROJECT;
 if (!project || project !== process.env.ONHYE_APPROVED_GCP_PROJECT) throw new Error('GOOGLE_CLOUD_PROJECT가 ONHYE_APPROVED_GCP_PROJECT와 다르거나 비어 있습니다.');
-if (!process.env.GCP_PROJECT_NUMBER) throw new Error('GCP_PROJECT_NUMBER가 비어 있습니다.');
-const number = process.env.GCP_PROJECT_NUMBER, team = 'aldursjrnf123-4009s-projects', projectId = 'prj_HSrkuQRyxI44lR3XxiIHQaSt6IXR';
+for (const name of ['GCP_PROJECT_NUMBER', 'ONHYE_VERCEL_SCOPE', 'ONHYE_VERCEL_TEAM_ID', 'ONHYE_VERCEL_PROJECT_ID']) if (!process.env[name]) throw new Error(`${name}가 비어 있습니다.`);
+const number = process.env.GCP_PROJECT_NUMBER, team = process.env.ONHYE_VERCEL_SCOPE, teamId = process.env.ONHYE_VERCEL_TEAM_ID, projectId = process.env.ONHYE_VERCEL_PROJECT_ID;
 const client = await getGoogleClient(project);
 const request = async (url, method = 'GET', data) => { try { return (await client.request({ url, method, data, retry: false, timeout: 30000 })).data; } catch (error) { error.operation = method + ' ' + new URL(url).pathname; throw error; } };
 const ensure = async (url, createUrl, body) => {
@@ -22,7 +22,7 @@ try {
   if (!binding.members.includes(member)) { binding.members.push(member); await request(policyUrl + ':setIamPolicy', 'POST', { policy }); }
   const parent = `projects/${number}/locations/global`, pool = parent + '/workloadIdentityPools/onhye-vercel';
   await ensure(`https://iam.googleapis.com/v1/${pool}`, `https://iam.googleapis.com/v1/${parent}/workloadIdentityPools?workloadIdentityPoolId=onhye-vercel`, { displayName: 'Onhye Vercel' });
-  await ensure(`https://iam.googleapis.com/v1/${pool}/providers/vercel`, `https://iam.googleapis.com/v1/${pool}/providers?workloadIdentityPoolProviderId=vercel`, { displayName: 'Onhye Vercel OIDC', attributeMapping: { 'google.subject': 'assertion.sub', 'attribute.project_id': 'assertion.project_id' }, attributeCondition: `assertion.owner_id == 'team_DPQqeZMs16Va7XvkSMsSbbOr' && assertion.project_id == '${projectId}' && assertion.environment in ['production', 'preview']`, oidc: { issuerUri: 'https://oidc.vercel.com/' + team, allowedAudiences: ['https://vercel.com/' + team] } });
+  await ensure(`https://iam.googleapis.com/v1/${pool}/providers/vercel`, `https://iam.googleapis.com/v1/${pool}/providers?workloadIdentityPoolProviderId=vercel`, { displayName: 'Onhye Vercel OIDC', attributeMapping: { 'google.subject': 'assertion.sub', 'attribute.project_id': 'assertion.project_id' }, attributeCondition: `assertion.owner_id == '${teamId}' && assertion.project_id == '${projectId}' && assertion.environment in ['production', 'preview']`, oidc: { issuerUri: 'https://oidc.vercel.com/' + team, allowedAudiences: ['https://vercel.com/' + team] } });
   const saPolicy = await request(saUrl + ':getIamPolicy', 'POST', {});
   const principal = `principalSet://iam.googleapis.com/${pool}/attribute.project_id/${projectId}`;
   saPolicy.bindings ||= [];

@@ -52,6 +52,8 @@ function safeRuntimeLog(row) {
       } catch { return []; }
     }) };
 }
+const vercelProject = process.env.ONHYE_VERCEL_PROJECT_ID, vercelScope = process.env.ONHYE_VERCEL_SCOPE;
+if (!vercelProject || !vercelScope) throw new Error('ONHYE_VERCEL_PROJECT_ID 또는 ONHYE_VERCEL_SCOPE가 비어 있습니다.');
 const release = await acquireMonitorLock(directory);
 if (!release) { console.log('monitor already running'); process.exit(0); }
 try {
@@ -64,7 +66,7 @@ const previous = await readFile(new URL('latest.json', directory), 'utf8').then(
 const windows = [['4xx', '--status-code', '4xx'], ['5xx', '--status-code', '5xx'], ['application', '--level', 'error']];
 const collected = await Promise.all(windows.map(async ([name, flag, value]) => {
   try {
-    const { stdout } = await run('vercel', ['logs', '--project', 'prj_HSrkuQRyxI44lR3XxiIHQaSt6IXR', '--no-branch', '--environment', 'production', '--since', '10m', '--limit', '100', flag, value, '--json', '--scope', 'aldursjrnf123-4009s-projects'], { cwd: root, timeout: 45000, maxBuffer: 4 * 1024 * 1024 });
+    const { stdout } = await run('vercel', ['logs', '--project', vercelProject, '--no-branch', '--environment', 'production', '--since', '10m', '--limit', '100', flag, value, '--json', '--scope', vercelScope], { cwd: root, timeout: 45000, maxBuffer: 4 * 1024 * 1024 });
     const rows = stdout.split('\n').filter(Boolean).map(line => { try { return safeRuntimeLog(JSON.parse(line)); } catch { return null; } }).filter(Boolean);
     return { name, ok: true, limitReached: rows.length >= 100, rows };
   } catch { return { name, ok: false, failure: 'log_access_failed', rows: [] }; }

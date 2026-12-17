@@ -38,14 +38,14 @@ macOS 사용자 LaunchAgent `com.onhye.monitor`를 등록했다. 로그인 후 �
 
 ## 조회 명령
 
-프로젝트 폴더에서:
+프로젝트 폴더에서 실행한다. `monitor:once`는 `.env.local`의 `ONHYE_VERCEL_PROJECT_ID`와 `ONHYE_VERCEL_SCOPE`를 읽는다. `vercel logs`를 직접 실행할 때는 `ONHYE_VERCEL_SCOPE`를 셸에 먼저 설정한다.
 
 ```sh
 npm run monitor:status
 npm run monitor:once
 node scripts/monitor.mjs --self-test
-vercel logs --project onhye --environment production --no-branch --since 1h --limit 100 --json --scope aldursjrnf123-4009s-projects
-vercel logs --project onhye --environment production --no-branch --request-id REQUEST_ID --since 1h --json --scope aldursjrnf123-4009s-projects
+vercel logs --project onhye --environment production --no-branch --since 1h --limit 100 --json --scope "$ONHYE_VERCEL_SCOPE"
+vercel logs --project onhye --environment production --no-branch --request-id REQUEST_ID --since 1h --json --scope "$ONHYE_VERCEL_SCOPE"
 launchctl print gui/$(id -u)/com.onhye.monitor
 ```
 
@@ -63,7 +63,7 @@ launchctl bootout gui/$(id -u) "$HOME/Library/LaunchAgents/com.onhye.monitor.pli
 launchctl bootstrap gui/$(id -u) "$HOME/Library/LaunchAgents/com.onhye.monitor.plist"
 ```
 
-소스의 모니터 코드를 바꾸면 설치본의 `scripts/monitor.mjs`와 `shared/telemetry.mjs`도 갱신해야 한다.
+소스의 모니터 코드를 바꾸면 설치본의 `scripts/monitor.mjs`와 `shared/telemetry.mjs`도 갱신해야 한다. 이때 LaunchAgent의 `EnvironmentVariables`에 `ONHYE_VERCEL_PROJECT_ID`와 `ONHYE_VERCEL_SCOPE`도 추가한다.
 
 ## 실제 발견 사례
 
