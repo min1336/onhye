@@ -1,7 +1,8 @@
 import { getGoogleClient } from '../server/google-auth.mjs';
 const project = process.env.GOOGLE_CLOUD_PROJECT;
-if (project !== 'gen-lang-client-0179618980') throw new Error('승인된 기존 프로젝트와 다릅니다.');
-const number = '586413418036', team = 'aldursjrnf123-4009s-projects', projectId = 'prj_HSrkuQRyxI44lR3XxiIHQaSt6IXR';
+if (!project || project !== process.env.ONHYE_APPROVED_GCP_PROJECT) throw new Error('GOOGLE_CLOUD_PROJECT가 ONHYE_APPROVED_GCP_PROJECT와 다르거나 비어 있습니다.');
+if (!process.env.GCP_PROJECT_NUMBER) throw new Error('GCP_PROJECT_NUMBER가 비어 있습니다.');
+const number = process.env.GCP_PROJECT_NUMBER, team = 'aldursjrnf123-4009s-projects', projectId = 'prj_HSrkuQRyxI44lR3XxiIHQaSt6IXR';
 const client = await getGoogleClient(project);
 const request = async (url, method = 'GET', data) => { try { return (await client.request({ url, method, data, retry: false, timeout: 30000 })).data; } catch (error) { error.operation = method + ' ' + new URL(url).pathname; throw error; } };
 const ensure = async (url, createUrl, body) => {

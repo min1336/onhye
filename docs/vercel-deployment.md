@@ -4,7 +4,7 @@
 프로젝트: aldursjrnf123-4009s-projects/onhye
 
 - Vite 정적 화면 + api/index.mjs의 Node 함수. HTTP 포트를 열지 않고 기존 API 처리기를 재사용한다.
-- Google Cloud의 기존 프로젝트 gen-lang-client-0179618980 사용. 서비스 계정 onhye-vercel은 Vertex 예측 및 호출 집계에 필요한 권한만 가진다. 장기 서비스 계정 키나 로컬 ADC를 업로드하지 않았다.
+- Google Cloud의 기존 프로젝트를 사용한다. 서비스 계정 onhye-vercel은 Vertex 예측 및 호출 집계에 필요한 권한만 가진다. 장기 서비스 계정 키나 로컬 ADC를 업로드하지 않았다.
 - Vercel OIDC→Google Workload Identity Federation으로 단기 인증한다. 해당 팀·onhye 프로젝트·production/preview 신원만 허용한다. 실제 환경 변수는 production에 설정했다.
 - Firestore 기본 데이터베이스(서울)에 onhye_ai_guard/state 하나로 호출 예약을 공유한다. updateTime 사전조건으로 동시 갱신을 원자적으로 처리한다. 상담 원문·AI 답변을 저장하지 않는다. 새 호출을 정상 예약할 때 최근 3 UTC일의 HMAC 식별자·시각·완료 상태만 남긴다. 미사용 기간의 정시 삭제를 보장하지는 않는다.
 - AI 한도: 익명 세션 3회/분·10회/UTC일, IP 20회/분, 전체 100회/UTC일. 동시 세션1·전체3개. 오류도 예약 수에 포함한다.
@@ -45,4 +45,4 @@ Firestore 중단 상태를 실제로 변경·해제해 검증했다. 이미 진�
 
 배포 데이터는 수집 명령 성공 후 자동 재생성하고 로컬 빌드에서도 재생성한다. 배포는 `npm run deploy`를 사용한다. Vercel 빌드는 업로드된 압축본과 채널 목록을 SHA-256으로 검증하며, 검증 실패 시 빌드를 중단한다. `node scripts/pack-deployment.mjs --verify`로 로컬 원본과도 비교할 수 있다.
 
-공개 검색은 IP의 HMAC을 문서 ID로 사용해 Firestore에서 분당 전체 120회·경로당 60회를 공유 제한한다. 저장소 장애 시 보호 대상 검색은 503으로 중단하며 상태·메타데이터는 유지한다. `onhye_rate_limits.expiresAt` TTL은 `node --env-file-if-exists=.env.local scripts/setup-rate-limit-ttl.mjs`로 설정한다. 만료 시각은 마지막 사용 후 24시간이며 실제 삭제 시점은 Firestore TTL 처리 지연에 따른다. 추천 캐시는 인스턴스 메모리에서 30초·최대 2개 조건 조합이며 디스크나 외부 저장소에 프로필을 기록하지 않는다.
+공개 검색은 IP의 HMAC을 문서 ID로 사용해 Firestore에서 분당 전체 120회·경로당 60회를 공유 제한한다. 저장소 장애 시 보호 대상 검색은 503으로 중단하며 상태·메타데이터는 유지한다. `onhye_rate_limits.expiresAt` TTL은 `node --env-file-if-exists=.env.local scripts/setup-rate-limit-ttl.mjs`로 설정한다. 설정 스크립트는 `GOOGLE_CLOUD_PROJECT`와 `ONHYE_APPROVED_GCP_PROJECT`가 같을 때만 실행된다. 만료 시각은 마지막 사용 후 24시간이며 실제 삭제 시점은 Firestore TTL 처리 지연에 따른다. 추천 캐시는 인스턴스 메모리에서 30초·최대 2개 조건 조합이며 디스크나 외부 저장소에 프로필을 기록하지 않는다.

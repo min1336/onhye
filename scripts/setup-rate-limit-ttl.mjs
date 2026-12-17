@@ -1,6 +1,6 @@
 import { getGoogleClient } from '../server/google-auth.mjs';
 const project = process.env.GOOGLE_CLOUD_PROJECT;
-if (project !== 'gen-lang-client-0179618980') throw new Error('승인된 기존 프로젝트와 다릅니다.');
+if (!project || project !== process.env.ONHYE_APPROVED_GCP_PROJECT) throw new Error('GOOGLE_CLOUD_PROJECT가 ONHYE_APPROVED_GCP_PROJECT와 다르거나 비어 있습니다.');
 try {
 const client = await getGoogleClient(project);
 const url = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/collectionGroups/onhye_rate_limits/fields/expiresAt`;
